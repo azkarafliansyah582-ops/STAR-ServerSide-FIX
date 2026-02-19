@@ -1,0 +1,618 @@
+-- ==============================================
+-- V0IDEXPLOITERDEPLOIT GUI - COMPLETE FINAL
+-- Toggle: 68x56 | GUI: 652x290 | + Delete Tab
+-- ==============================================
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+
+-- Wait for LocalPlayer
+local LocalPlayer = Players.LocalPlayer
+while not LocalPlayer do
+    task.wait()
+    LocalPlayer = Players.LocalPlayer
+end
+
+-- Wait for PlayerGui
+local PlayerGui
+repeat
+    task.wait()
+    PlayerGui = LocalPlayer:FindFirstChild("PlayerGui")
+until PlayerGui
+
+-- Core Variables
+local IsMobile = UserInputService.TouchEnabled and not UserInputService.MouseEnabled
+local IsKeyValid = false
+local VALID_KEY = "V0ID_TEAM"
+
+-- Destroy existing GUI
+if PlayerGui:FindFirstChild("V0IDEXPLOITERDEPLOIT_GUI") then
+    PlayerGui:FindFirstChild("V0IDEXPLOITERDEPLOIT_GUI"):Destroy()
+    task.wait(0.1)
+end
+
+-- ==============================================
+-- MAIN GUI
+-- ==============================================
+local V0IDGUI = Instance.new("ScreenGui")
+V0IDGUI.Name = "V0IDEXPLOITERDEPLOIT_GUI"
+V0IDGUI.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+V0IDGUI.IgnoreGuiInset = true
+V0IDGUI.ResetOnSpawn = false
+V0IDGUI.Parent = PlayerGui
+
+-- ==============================================
+-- TOGGLE BUTTON - SIZE: 68x56
+-- ==============================================
+local ToggleBtn = Instance.new("TextButton")
+ToggleBtn.Size = UDim2.new(0, 68, 0, 56)
+ToggleBtn.Position = UDim2.new(0.85, 0, 0.03, 0)
+ToggleBtn.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+ToggleBtn.Text = "💫"
+ToggleBtn.TextSize = 28
+ToggleBtn.TextColor3 = Color3.fromRGB(230, 230, 230)
+ToggleBtn.BorderSizePixel = 0
+ToggleBtn.ZIndex = 10
+ToggleBtn.Parent = V0IDGUI
+
+local ToggleCorner = Instance.new("UICorner")
+ToggleCorner.CornerRadius = UDim.new(0, 12)
+ToggleCorner.Parent = ToggleBtn
+
+local ToggleStroke = Instance.new("UIStroke")
+ToggleStroke.Color = Color3.fromRGB(80, 80, 80)
+ToggleStroke.Thickness = 1.5
+ToggleStroke.Parent = ToggleBtn
+
+-- Toggle Dragging
+local togDrag = false
+local togStart = nil
+local togStartPos = nil
+local togMoved = false
+
+ToggleBtn.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+        togDrag = true
+        togStart = input.Position
+        togStartPos = ToggleBtn.Position
+        togMoved = false
+    end
+end)
+
+ToggleBtn.InputChanged:Connect(function(input)
+    if togDrag then
+        if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseMovement then
+            local delta = input.Position - togStart
+            if math.abs(delta.X) > 5 or math.abs(delta.Y) > 5 then
+                togMoved = true
+            end
+            ToggleBtn.Position = UDim2.new(0, togStartPos.X.Offset + delta.X, 0, togStartPos.Y.Offset + delta.Y)
+        end
+    end
+end)
+
+ToggleBtn.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+        togDrag = false
+    end
+end)
+
+-- ==============================================
+-- MAIN FRAME - SIZE: 652x290
+-- ==============================================
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0, 652, 0, 290)
+MainFrame.Position = UDim2.new(0.5, -326, 0.5, -145)
+MainFrame.BackgroundColor3 = Color3.fromRGB(18, 18, 18)
+MainFrame.BackgroundTransparency = 0.05
+MainFrame.BorderSizePixel = 0
+MainFrame.Visible = false
+MainFrame.ClipsDescendants = true
+MainFrame.Parent = V0IDGUI
+
+local MainCorner = Instance.new("UICorner")
+MainCorner.CornerRadius = UDim.new(0, 12)
+MainCorner.Parent = MainFrame
+
+local MainStroke = Instance.new("UIStroke")
+MainStroke.Color = Color3.fromRGB(70, 70, 70)
+MainStroke.Thickness = 1.2
+MainStroke.Parent = MainFrame
+
+-- Animated Glow
+local LoopGlow = Instance.new("UIGradient")
+LoopGlow.Rotation = 0
+LoopGlow.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(80, 80, 80)),
+    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(180, 180, 180)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(80, 80, 80))
+})
+LoopGlow.Transparency = NumberSequence.new({
+    NumberSequenceKeypoint.new(0, 0.88),
+    NumberSequenceKeypoint.new(0.5, 0.55),
+    NumberSequenceKeypoint.new(1, 0.88)
+})
+LoopGlow.Parent = MainFrame
+
+task.spawn(function()
+    while MainFrame and MainFrame.Parent do
+        LoopGlow.Rotation = (LoopGlow.Rotation + 1) % 360
+        task.wait(0.05)
+    end
+end)
+
+-- ==============================================
+-- DRAG BAR
+-- ==============================================
+local DragBar = Instance.new("Frame")
+DragBar.Size = UDim2.new(1, 0, 0, 32)
+DragBar.Position = UDim2.new(0, 0, 0, 0)
+DragBar.BackgroundColor3 = Color3.fromRGB(22, 22, 22)
+DragBar.BorderSizePixel = 0
+DragBar.ZIndex = 5
+DragBar.Parent = MainFrame
+
+local DragCorner = Instance.new("UICorner")
+DragCorner.CornerRadius = UDim.new(0, 12)
+DragCorner.Parent = DragBar
+
+-- Avatar
+local AvatarLogo = Instance.new("ImageLabel")
+AvatarLogo.Size = UDim2.new(0, 26, 0, 26)
+AvatarLogo.Position = UDim2.new(0, 4, 0.5, -13)
+AvatarLogo.BackgroundTransparency = 1
+AvatarLogo.Image = "https://www.roblox.com/headshot-thumbnail/image?userId=" .. tostring(LocalPlayer.UserId) .. "&width=420&height=420&format=png"
+AvatarLogo.ScaleType = Enum.ScaleType.Fit
+AvatarLogo.ZIndex = 7
+AvatarLogo.Parent = DragBar
+
+local AvatarCorner = Instance.new("UICorner")
+AvatarCorner.CornerRadius = UDim.new(1, 0)
+AvatarCorner.Parent = AvatarLogo
+
+-- Title
+local DragText = Instance.new("TextLabel")
+DragText.Size = UDim2.new(0.62, 0, 1, 0)
+DragText.Position = UDim2.new(0, 34, 0, 0)
+DragText.BackgroundTransparency = 1
+DragText.Text = "⚡ V0IDEXPLOITERDEPLOIT"
+DragText.TextColor3 = Color3.fromRGB(200, 200, 200)
+DragText.TextScaled = true
+DragText.Font = Enum.Font.GothamBold
+DragText.TextXAlignment = Enum.TextXAlignment.Left
+DragText.ZIndex = 6
+DragText.Parent = DragBar
+
+-- Minimize Button
+local MinBtn = Instance.new("TextButton")
+MinBtn.Size = UDim2.new(0, 24, 0, 24)
+MinBtn.Position = UDim2.new(1, -58, 0.5, -12)
+MinBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+MinBtn.Text = "–"
+MinBtn.TextScaled = true
+MinBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+MinBtn.BorderSizePixel = 0
+MinBtn.ZIndex = 7
+MinBtn.Parent = DragBar
+
+local MinCorner = Instance.new("UICorner")
+MinCorner.CornerRadius = UDim.new(0, 5)
+MinCorner.Parent = MinBtn
+
+-- Close Button
+local CloseBtn = Instance.new("TextButton")
+CloseBtn.Size = UDim2.new(0, 24, 0, 24)
+CloseBtn.Position = UDim2.new(1, -30, 0.5, -12)
+CloseBtn.BackgroundColor3 = Color3.fromRGB(180, 50, 50)
+CloseBtn.Text = "✕"
+CloseBtn.TextScaled = true
+CloseBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+CloseBtn.BorderSizePixel = 0
+CloseBtn.ZIndex = 7
+CloseBtn.Parent = DragBar
+
+local CloseCorner = Instance.new("UICorner")
+CloseCorner.CornerRadius = UDim.new(0, 5)
+CloseCorner.Parent = CloseBtn
+
+-- Drag Logic
+local DragEnabled = false
+local DragStartPos = nil
+local DragFramePos = MainFrame.Position
+
+DragBar.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        DragEnabled = true
+        DragStartPos = input.Position
+        DragFramePos = MainFrame.Position
+    end
+end)
+
+UserInputService.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        DragEnabled = false
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if DragEnabled then
+        if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+            local delta = input.Position - DragStartPos
+            MainFrame.Position = UDim2.new(
+                DragFramePos.X.Scale,
+                DragFramePos.X.Offset + delta.X,
+                DragFramePos.Y.Scale,
+                DragFramePos.Y.Offset + delta.Y
+            )
+        end
+    end
+end)
+
+-- ==============================================
+-- KEY SYSTEM
+-- ==============================================
+local KeyFrame = Instance.new("Frame")
+KeyFrame.Size = UDim2.new(1, 0, 1, 0)
+KeyFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+KeyFrame.BorderSizePixel = 0
+KeyFrame.ZIndex = 8
+KeyFrame.Parent = MainFrame
+
+local KeyCorner = Instance.new("UICorner")
+KeyCorner.CornerRadius = UDim.new(0, 12)
+KeyCorner.Parent = KeyFrame
+
+local KeyTitle = Instance.new("TextLabel")
+KeyTitle.Size = UDim2.new(0.9, 0, 0, 34)
+KeyTitle.Position = UDim2.new(0.05, 0, 0.08, 0)
+KeyTitle.BackgroundTransparency = 1
+KeyTitle.Text = "🔑 V0IDEXPLOITERDEPLOIT"
+KeyTitle.TextColor3 = Color3.fromRGB(220, 220, 220)
+KeyTitle.TextScaled = true
+KeyTitle.Font = Enum.Font.GothamBold
+KeyTitle.ZIndex = 9
+KeyTitle.Parent = KeyFrame
+
+local KeySub = Instance.new("TextLabel")
+KeySub.Size = UDim2.new(0.7, 0, 0, 20)
+KeySub.Position = UDim2.new(0.15, 0, 0.32, 0)
+KeySub.BackgroundTransparency = 1
+KeySub.Text = "Enter key to unlock"
+KeySub.TextColor3 = Color3.fromRGB(140, 140, 140)
+KeySub.TextScaled = true
+KeySub.Font = Enum.Font.Gotham
+KeySub.ZIndex = 9
+KeySub.Parent = KeyFrame
+
+local KeyBox = Instance.new("TextBox")
+KeyBox.Size = UDim2.new(0.65, 0, 0, 34)
+KeyBox.Position = UDim2.new(0.175, 0, 0.48, 0)
+KeyBox.BackgroundColor3 = Color3.fromRGB(28, 28, 28)
+KeyBox.TextColor3 = Color3.fromRGB(220, 220, 220)
+KeyBox.PlaceholderText = "Paste key..."
+KeyBox.PlaceholderColor3 = Color3.fromRGB(90, 90, 90)
+KeyBox.Text = ""
+KeyBox.TextScaled = true
+KeyBox.Font = Enum.Font.Code
+KeyBox.ClearTextOnFocus = false
+KeyBox.BorderSizePixel = 0
+KeyBox.ZIndex = 9
+KeyBox.Parent = KeyFrame
+
+local KeyBoxCorner = Instance.new("UICorner")
+KeyBoxCorner.CornerRadius = UDim.new(0, 7)
+KeyBoxCorner.Parent = KeyBox
+
+local KeySubmit = Instance.new("TextButton")
+KeySubmit.Size = UDim2.new(0.3, 0, 0, 32)
+KeySubmit.Position = UDim2.new(0.35, 0, 0.67, 0)
+KeySubmit.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+KeySubmit.Text = "🔓 UNLOCK"
+KeySubmit.TextScaled = true
+KeySubmit.Font = Enum.Font.GothamBold
+KeySubmit.TextColor3 = Color3.fromRGB(220, 220, 220)
+KeySubmit.BorderSizePixel = 0
+KeySubmit.ZIndex = 9
+KeySubmit.Parent = KeyFrame
+
+local KeySubmitCorner = Instance.new("UICorner")
+KeySubmitCorner.CornerRadius = UDim.new(0, 7)
+KeySubmitCorner.Parent = KeySubmit
+
+local KeyStatus = Instance.new("TextLabel")
+KeyStatus.Size = UDim2.new(0.8, 0, 0, 20)
+KeyStatus.Position = UDim2.new(0.1, 0, 0.8, 0)
+KeyStatus.BackgroundTransparency = 1
+KeyStatus.Text = ""
+KeyStatus.TextColor3 = Color3.fromRGB(200, 80, 80)
+KeyStatus.TextScaled = true
+KeyStatus.Font = Enum.Font.Gotham
+KeyStatus.ZIndex = 9
+KeyStatus.Parent = KeyFrame
+
+local KeyHint = Instance.new("TextLabel")
+KeyHint.Size = UDim2.new(0.8, 0, 0, 16)
+KeyHint.Position = UDim2.new(0.1, 0, 0.9, 0)
+KeyHint.BackgroundTransparency = 1
+KeyHint.Text = 'Hint: "V0ID_TEAM"'
+KeyHint.TextColor3 = Color3.fromRGB(70, 70, 70)
+KeyHint.TextScaled = true
+KeyHint.Font = Enum.Font.Gotham
+KeyHint.ZIndex = 9
+KeyHint.Parent = KeyFrame
+
+local function ValidateKey()
+    local entered = KeyBox.Text
+    if entered == VALID_KEY then
+        IsKeyValid = true
+        KeyStatus.TextColor3 = Color3.fromRGB(80, 200, 80)
+        KeyStatus.Text = "✅ Unlocked!"
+        task.wait(0.7)
+        local tween = TweenService:Create(KeyFrame, TweenInfo.new(0.35), {BackgroundTransparency = 1})
+        tween:Play()
+        task.wait(0.36)
+        KeyFrame.Visible = false
+    else
+        KeyStatus.TextColor3 = Color3.fromRGB(220, 60, 60)
+        KeyStatus.Text = "❌ Wrong!"
+        TweenService:Create(KeyBox, TweenInfo.new(0.05, Enum.EasingStyle.Bounce), {BackgroundColor3 = Color3.fromRGB(60, 20, 20)}):Play()
+        task.wait(0.3)
+        TweenService:Create(KeyBox, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(28, 28, 28)}):Play()
+    end
+end
+
+KeySubmit.MouseButton1Click:Connect(ValidateKey)
+KeySubmit.TouchTap:Connect(ValidateKey)
+KeyBox.FocusLost:Connect(function(enter)
+    if enter then
+        ValidateKey()
+    end
+end)
+
+-- ==============================================
+-- TAB SYSTEM WITH DELETE BUTTON
+-- ==============================================
+local TabsContainer = Instance.new("Frame")
+TabsContainer.Size = UDim2.new(1, 0, 0, 30)
+TabsContainer.Position = UDim2.new(0, 0, 0, 34)
+TabsContainer.BackgroundColor3 = Color3.fromRGB(22, 22, 22)
+TabsContainer.BorderSizePixel = 0
+TabsContainer.ClipsDescendants = true
+TabsContainer.Parent = MainFrame
+
+local TabsLayout = Instance.new("UIListLayout")
+TabsLayout.FillDirection = Enum.FillDirection.Horizontal
+TabsLayout.SortOrder = Enum.SortOrder.LayoutOrder
+TabsLayout.Padding = UDim.new(0, 3)
+TabsLayout.Parent = TabsContainer
+
+local TabsPadding = Instance.new("UIPadding")
+TabsPadding.PaddingLeft = UDim.new(0, 4)
+TabsPadding.PaddingTop = UDim.new(0, 3)
+TabsPadding.PaddingBottom = UDim.new(0, 3)
+TabsPadding.Parent = TabsContainer
+
+local Tabs = {}
+local ActiveTab = nil
+
+local function SetActiveTab(tab)
+    if ActiveTab then
+        ActiveTab.Content.Visible = false
+        TweenService:Create(ActiveTab.Button, TweenInfo.new(0.15), {BackgroundColor3 = Color3.fromRGB(32, 32, 32)}):Play()
+    end
+    tab.Content.Visible = true
+    TweenService:Create(tab.Button, TweenInfo.new(0.15), {BackgroundColor3 = Color3.fromRGB(70, 70, 70)}):Play()
+    ActiveTab = tab
+end
+
+local function DeleteTab(tabObj)
+    -- Cari index tab yang akan dihapus
+    local tabIndex = nil
+    for i, tab in ipairs(Tabs) do
+        if tab == tabObj then
+            tabIndex = i
+            break
+        end
+    end
+    
+    if not tabIndex then return end
+    
+    -- Minimal harus ada 1 tab
+    if #Tabs <= 1 then
+        return
+    end
+    
+    -- Jika tab yang dihapus adalah active tab, pindah ke tab lain
+    if ActiveTab == tabObj then
+        if tabIndex > 1 then
+            SetActiveTab(Tabs[tabIndex - 1])
+        else
+            SetActiveTab(Tabs[tabIndex + 1])
+        end
+    end
+    
+    -- Hapus UI
+    tabObj.Button:Destroy()
+    tabObj.Content:Destroy()
+    
+    -- Hapus dari array
+    table.remove(Tabs, tabIndex)
+end
+
+local function CreateTab(name)
+    local idx = #Tabs + 1
+    
+    -- Tab Button Container
+    local TabBtn = Instance.new("TextButton")
+    TabBtn.Size = UDim2.new(0, 95, 1, 0)
+    TabBtn.BackgroundColor3 = Color3.fromRGB(32, 32, 32)
+    TabBtn.Text = ""
+    TabBtn.BorderSizePixel = 0
+    TabBtn.LayoutOrder = idx
+    TabBtn.Parent = TabsContainer
+    
+    local TabCorner = Instance.new("UICorner")
+    TabCorner.CornerRadius = UDim.new(0, 5)
+    TabCorner.Parent = TabBtn
+    
+    -- Tab Label
+    local TabLabel = Instance.new("TextLabel")
+    TabLabel.Size = UDim2.new(1, -20, 1, 0)
+    TabLabel.Position = UDim2.new(0, 0, 0, 0)
+    TabLabel.BackgroundTransparency = 1
+    TabLabel.Text = name
+    TabLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+    TabLabel.TextScaled = true
+    TabLabel.Font = Enum.Font.Gotham
+    TabLabel.Parent = TabBtn
+    
+    -- Delete Button (X)
+    local DeleteBtn = Instance.new("TextButton")
+    DeleteBtn.Size = UDim2.new(0, 18, 0, 18)
+    DeleteBtn.Position = UDim2.new(1, -20, 0.5, -9)
+    DeleteBtn.BackgroundColor3 = Color3.fromRGB(150, 40, 40)
+    DeleteBtn.Text = "✕"
+    DeleteBtn.TextSize = 12
+    DeleteBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    DeleteBtn.BorderSizePixel = 0
+    DeleteBtn.ZIndex = 10
+    DeleteBtn.Parent = TabBtn
+    
+    local DeleteCorner = Instance.new("UICorner")
+    DeleteCorner.CornerRadius = UDim.new(0, 4)
+    DeleteCorner.Parent = DeleteBtn
+    
+    -- Content
+    local TabContent = Instance.new("Frame")
+    TabContent.Size = UDim2.new(1, 0, 0, 178)
+    TabContent.Position = UDim2.new(0, 0, 0, 66)
+    TabContent.BackgroundTransparency = 1
+    TabContent.Visible = false
+    TabContent.ClipsDescendants = true
+    TabContent.Parent = MainFrame
+    
+    -- Script Editor
+    local ScriptEditor = Instance.new("TextBox")
+    ScriptEditor.Size = UDim2.new(1, -10, 1, -6)
+    ScriptEditor.Position = UDim2.new(0, 5, 0, 3)
+    ScriptEditor.BackgroundColor3 = Color3.fromRGB(14, 14, 14)
+    ScriptEditor.TextColor3 = Color3.fromRGB(220, 220, 220)
+    ScriptEditor.Text = "-- V0IDEXPLOITERDEPLOIT\n-- Key: V0ID_TEAM\n\n"
+    ScriptEditor.MultiLine = true
+    ScriptEditor.Font = Enum.Font.Code
+    ScriptEditor.TextSize = IsMobile and 12 or 14
+    ScriptEditor.TextScaled = false
+    ScriptEditor.TextXAlignment = Enum.TextXAlignment.Left
+    ScriptEditor.TextYAlignment = Enum.TextYAlignment.Top
+    ScriptEditor.ClearTextOnFocus = false
+    ScriptEditor.BorderSizePixel = 0
+    ScriptEditor.Parent = TabContent
+    
+    local EditorCorner = Instance.new("UICorner")
+    EditorCorner.CornerRadius = UDim.new(0, 7)
+    EditorCorner.Parent = ScriptEditor
+    
+    local tabObj = {Button = TabBtn, Content = TabContent, Editor = ScriptEditor}
+    
+    -- Tab Click (select tab)
+    local function onClick()
+        SetActiveTab(tabObj)
+    end
+    
+    TabBtn.MouseButton1Click:Connect(onClick)
+    TabBtn.TouchTap:Connect(onClick)
+    
+    -- Delete Button Click
+    local function onDelete()
+        DeleteTab(tabObj)
+    end
+    
+    DeleteBtn.MouseButton1Click:Connect(onDelete)
+    DeleteBtn.TouchTap:Connect(onDelete)
+    
+    -- Hover effect for delete button
+    DeleteBtn.MouseEnter:Connect(function()
+        DeleteBtn.BackgroundColor3 = Color3.fromRGB(200, 60, 60)
+    end)
+    
+    DeleteBtn.MouseLeave:Connect(function()
+        DeleteBtn.BackgroundColor3 = Color3.fromRGB(150, 40, 40)
+    end)
+    
+    table.insert(Tabs, tabObj)
+    return tabObj
+end
+
+-- Create first tab
+local tab1 = CreateTab("Tab 1")
+SetActiveTab(tab1)
+
+-- Add Tab Button
+local AddTabBtn = Instance.new("TextButton")
+AddTabBtn.Size = UDim2.new(0, 65, 1, 0)
+AddTabBtn.BackgroundColor3 = Color3.fromRGB(38, 38, 38)
+AddTabBtn.Text = "+ Tab"
+AddTabBtn.TextColor3 = Color3.fromRGB(160, 160, 160)
+AddTabBtn.TextScaled = true
+AddTabBtn.Font = Enum.Font.Gotham
+AddTabBtn.BorderSizePixel = 0
+AddTabBtn.LayoutOrder = 9999
+AddTabBtn.Parent = TabsContainer
+
+local AddTabCorner = Instance.new("UICorner")
+AddTabCorner.CornerRadius = UDim.new(0, 5)
+AddTabCorner.Parent = AddTabBtn
+
+local function onAddTab()
+    local newTab = CreateTab("Tab " .. (#Tabs + 1))
+    SetActiveTab(newTab)
+    AddTabBtn.LayoutOrder = 99999
+end
+
+AddTabBtn.MouseButton1Click:Connect(onAddTab)
+AddTabBtn.TouchTap:Connect(onAddTab)
+
+-- ==============================================
+-- CONTROL BUTTONS
+-- ==============================================
+local ControlsBar = Instance.new("Frame")
+ControlsBar.Size = UDim2.new(1, 0, 0, 46)
+ControlsBar.Position = UDim2.new(0, 0, 1, -50)
+ControlsBar.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+ControlsBar.BorderSizePixel = 0
+ControlsBar.Parent = MainFrame
+
+local CtrlLayout = Instance.new("UIListLayout")
+CtrlLayout.FillDirection = Enum.FillDirection.Horizontal
+CtrlLayout.SortOrder = Enum.SortOrder.LayoutOrder
+CtrlLayout.Padding = UDim.new(0, 4)
+CtrlLayout.VerticalAlignment = Enum.VerticalAlignment.Center
+CtrlLayout.Parent = ControlsBar
+
+local CtrlPadding = Instance.new("UIPadding")
+CtrlPadding.PaddingLeft = UDim.new(0, 5)
+CtrlPadding.PaddingRight = UDim.new(0, 5)
+CtrlPadding.PaddingTop = UDim.new(0, 6)
+CtrlPadding.PaddingBottom = UDim.new(0, 6)
+CtrlPadding.Parent = ControlsBar
+
+local function MakeBtn(name, text, color, order)
+    local btn = Instance.new("TextButton")
+    btn.Name = name
+    btn.Size = UDim2.new(0, IsMobile and 70 or 84, 1, 0)
+    btn.BackgroundColor3 = color
+    btn.Text = text
+    btn.TextColor3 = Color3.fromRGB(220, 220, 220)
+    btn.TextScaled = true
+    btn.Font = Enum.Font.GothamBold
+    btn.BorderSizePixel = 0
+    btn.LayoutOrder = order
+    btn.Parent = ControlsBar
+    
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 7)
+    corner.Parent = btn
+    
+    btn.MouseEnter:Connect(function
